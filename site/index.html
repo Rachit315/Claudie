@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Stick</title>
+  <link rel="icon" href="stickers/happy-classic-stand.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="stickers/coffee-coding-classic-stand.png" alt="" class="brand-mark">
+      <div>
+        <h1>Claude Stick</h1>
+        <p class="sub"><span id="total">0</span> copy-paste Claude mascot stickers</p>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search a mood… happy, tired, coffee, sorry, lol" autocomplete="off" aria-label="Search stickers">
+      <kbd>/</kbd>
+    </div>
+    <div class="chips" id="moods" role="toolbar" aria-label="Moods"></div>
+    <div class="controls">
+      <label>Color
+        <select id="color">
+          <option value="">All</option><option value="classic">Classic</option><option value="coral">Coral</option>
+          <option value="blueberry">Blueberry</option><option value="matcha">Matcha</option>
+        </select>
+      </label>
+      <label>Source
+        <select id="source">
+          <option value="">All</option><option value="original">Originals</option><option value="pinterest">From Pinterest</option>
+        </select>
+      </label>
+      <label>Copy size
+        <select id="size">
+          <option value="128">Small 128px</option><option value="256" selected>Medium 256px</option><option value="512">Large 512px</option>
+        </select>
+      </label>
+      <span class="count" id="count"></span>
+    </div>
+  </header>
+
+  <section id="recent-wrap" class="recent" hidden>
+    <h2>Recently copied</h2>
+    <div id="recent" class="recent-row"></div>
+  </section>
+
+  <main id="grid" class="grid" aria-live="polite"></main>
+  <p id="empty" class="empty" hidden>No sticker for that mood yet. Try “happy”, “sleepy” or “coffee”.</p>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
