@@ -8,6 +8,7 @@ import Hero from './components/Hero.jsx';
 import Intro from './components/Intro.jsx';
 import Toast from './components/Toast.jsx';
 import PackDialog from './components/PackDialog.jsx';
+import StickerDialog from './components/StickerDialog.jsx';
 import Footer from './components/Footer.jsx';
 
 const byId = Object.fromEntries(STICKERS.map((s) => [s.id, s]));
@@ -45,6 +46,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [intro, setIntro] = useState(true);
   const [packOpen, setPackOpen] = useState(false);
+  const [detail, setDetail] = useState(null); // sticker shown in the details dialog
   // intro → revealing (hero copy entering, corners in flight) → done
   const [stage, setStage] = useState(() => (canPlayIntro() ? 'intro' : 'done'));
   const [corners] = useState(pickCorners);
@@ -220,7 +222,7 @@ export default function App() {
               ? `All ${STICKERS.length} stickers`
               : `${results.length} sticker${results.length === 1 ? '' : 's'}${deferredQuery ? ` for “${deferredQuery.trim()}”` : ''}${cat !== 'All' ? ` in ${cat}` : ''}`}
             <span className="result-actions">
-              <span className="result-tip">Click any sticker to copy</span>
+              <span className="result-tip">Click to copy · <span aria-hidden="true">&lt;/&gt;</span> for code</span>
               <button type="button" className="pack-btn" onClick={() => setPackOpen(true)}>
                 <PackIcon /> Sticker pack
               </button>
@@ -234,7 +236,7 @@ export default function App() {
           ) : results.length ? (
             <ul ref={gridRef} className="grid" data-intro={intro}>
               {results.map((s, i) => (
-                <StickerCard key={s.id} sticker={s} index={i} onCopy={handleCopy} />
+                <StickerCard key={s.id} sticker={s} index={i} onCopy={handleCopy} onOpen={setDetail} />
               ))}
               {Array.from({ length: fillers }, (_, i) => (
                 <li key={`fill-${i}`} className="card-filler" aria-hidden="true" />
@@ -271,6 +273,8 @@ export default function App() {
         results={results}
         onDone={(name) => showToast(HERO, 'pack', name)}
       />
+
+      <StickerDialog sticker={detail} onClose={() => setDetail(null)} onCopy={handleCopy} />
     </>
   );
 }

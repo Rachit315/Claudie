@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { PLATFORMS, buildPack } from '../export/pack.js';
 import { downloadBlob } from '../clipboard.js';
 import { BrandMark } from './BrandLogos.jsx';
+import { WHATSAPP_PACK_URL } from '../config.js';
 
 const PLATFORM_MARKS = {
   whatsapp: ['whatsapp'], telegram: ['telegram'], discord: ['discord'], slack: ['slack'],
@@ -107,6 +108,7 @@ export default function PackDialog({ open, onClose, all, results, onDone }) {
         <ul className="platforms">
           {PLATFORMS.map((p) => {
             const mine = busy === p.id;
+            const oneTap = p.id === 'whatsapp' && WHATSAPP_PACK_URL;
             return (
               <li key={p.id} className="platform" data-busy={mine}>
                 <span className="platform-marks">
@@ -117,7 +119,17 @@ export default function PackDialog({ open, onClose, all, results, onDone }) {
                 <div className="platform-text">
                   <strong>{p.name}</strong>
                   <span className="platform-spec">{p.spec}</span>
-                  <span className="platform-steps">{p.steps}</span>
+                  <span className="platform-steps">
+                    {oneTap ? 'On your phone: tap Add to WhatsApp — it opens in Sticker.ly, no unzipping. Or download the files.' : p.steps}
+                  </span>
+                  {oneTap && (
+                    <a className="wa-add" href={WHATSAPP_PACK_URL} target="_blank" rel="noopener noreferrer">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                      </svg>
+                      Add to WhatsApp
+                    </a>
+                  )}
                 </div>
                 <button type="button" className="dl-btn" onClick={() => start([p.id], p.id)} disabled={!!busy && !mine} aria-label={`Download ${p.name} pack`}>
                   {mine ? (

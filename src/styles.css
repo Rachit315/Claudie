@@ -611,6 +611,30 @@ kbd {
 .platform-spec { font: 500 11.5px/1.4 var(--font-mono); color: var(--accent-ink); }
 .platform-steps { font-size: 12.5px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
 
+/* one-tap WhatsApp link (shown once SITE.whatsappPack is set) */
+.wa-add {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  height: 32px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  background: #25d366; /* WhatsApp green */
+  color: #0b1f12;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease;
+}
+.wa-add:active { transform: scale(0.97); }
+.wa-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .wa-add:hover { background: #1fbe5b; }
+}
+
 .dl-btn {
   flex: none;
   width: 112px;
@@ -987,6 +1011,126 @@ html.is-intro { overflow: hidden; }
   .copy-tip { margin-bottom: 18px; font-size: 13px; }
 }
 
+/* ------------------------------------------------- nav: visitors + star */
+/* sits opposite the logo, on the same baseline row */
+.hero-nav {
+  position: absolute;
+  top: calc(var(--inset) + 40px);
+  right: calc(var(--inset) + 40px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px; /* the logo row's height: the badges centre on the same line */
+}
+.visitors-pill,
+.star-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  border-radius: 999px;
+  font: 500 13.5px/1 var(--font-display);
+  white-space: nowrap;
+}
+.visitors-pill {
+  gap: 8px;
+  margin: 0;
+  padding: 0 14px 0 13px;
+  border: 1px solid var(--frame);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+}
+.visitors-pill .odo { font-family: var(--font-mono); font-size: 13px; letter-spacing: -0.02em; }
+.visitors-pill[data-loading='true'] { visibility: hidden; }
+
+/* "live" dot: a solid core with a soft ring that breathes outward */
+.live-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  flex: none;
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: live-ring 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+@keyframes live-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+.star-btn {
+  gap: 7px;
+  padding: 0 6px 0 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease-out), border-color 150ms ease, background-color 150ms ease;
+}
+.star-btn:not(:has(.star-count)) { padding-right: 13px; }
+.star-icon { color: #f5b301; transition: transform 300ms var(--ease-out); }
+.star-count {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--muted);
+  font: 500 12px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.star-btn:active { transform: scale(0.97); }
+.star-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .star-btn:hover { border-color: var(--ink); background: var(--bg-elev); }
+  .star-btn:hover .star-icon { transform: rotate(72deg) scale(1.12); }
+}
+
+/* enters with the logo */
+.hero-nav { transition: opacity 500ms ease; }
+.hero[data-revealed='false'] .hero-nav { opacity: 0; }
+
+/* phones: same row as the logo, compact — the star button keeps the GitHub mark
+   and the count (its full name stays in the aria-label) */
+@media (max-width: 640px) {
+  .hero-nav { top: calc(var(--inset) + 22px); right: calc(var(--inset) + 16px); height: 24px; gap: 6px; }
+  .visitors-pill, .star-btn { height: 30px; font-size: 12.5px; }
+  .visitors-pill { gap: 6px; padding: 0 10px 0 10px; }
+  .visitors-pill .odo { font-size: 12px; }
+  .star-btn { gap: 6px; padding: 0 4px 0 9px; }
+  .star-btn:not(:has(.star-count)) { padding-right: 9px; }
+  .star-count { min-width: 22px; height: 22px; padding: 0 6px; font-size: 11.5px; }
+}
+@media (max-width: 420px) {
+  /* visually hidden, still read by screen readers; the dot + number read as a live count */
+  .visitors-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .visitors-pill { position: relative; }
+}
+.visitors-short { display: none; }
+@media (max-width: 360px) {
+  .hero-nav { right: calc(var(--inset) + 8px); gap: 4px; }
+  .visitors-pill { gap: 5px; padding: 0 8px; }
+  .star-btn { padding: 0 3px 0 8px; }
+  .visitors-pill .odo { display: none; }
+  .visitors-short { display: inline; color: var(--ink); font: 600 12px/1 var(--font-mono); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after { animation: none; }
+  .star-icon { transition: none; }
+}
+
 /* the dialog's icon-only download button exists for phones; desktop keeps the label */
 .dl-icon { display: none; }
 
@@ -1255,4 +1399,327 @@ html.is-intro { overflow: hidden; }
   .footer-links { justify-content: flex-start; }
   .social-btn { height: 42px; }
   .footer-legal { flex-direction: column; padding: 14px 14px calc(100px + env(safe-area-inset-bottom)); font-size: 12px; }
+}
+
+/* ======================================================================
+   STICKER DETAILS — the </> button on each card opens a dialog with a live
+   preview (size, background, peel) and the React code from claudie-stickers.
+   ====================================================================== */
+
+/* the </> button sits left of the copy icon; same look, shown on hover */
+.card-open {
+  position: absolute;
+  top: 12px;
+  right: 48px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 150ms ease, color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out);
+}
+.card-open:active { transform: scale(0.94); }
+.card-open:focus-visible { opacity: 1; outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .card-open { opacity: 1; }
+  .card-open:hover { color: var(--ink); border-color: var(--line-strong); }
+  /* pointing at </> keeps the cell in its hover state (it's a sibling of the copy button) */
+  .card:has(.card-open:hover) .card-hit { background-color: color-mix(in srgb, var(--ink) 3%, var(--bg)); }
+  .card:has(.card-open:hover) .card-copy { opacity: 1; }
+}
+@media (hover: none) {
+  .card-open { opacity: 1; }
+}
+.card[data-state='copied'] .card-open { opacity: 0; pointer-events: none; }
+
+/* ------------------------------------------------- install pill + copy */
+.install {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 4px 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  max-width: 100%;
+}
+.install code {
+  display: inline-flex;
+  gap: 8px;
+  font: 500 13px/1 var(--font-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.install-prompt { color: var(--faint); user-select: none; -webkit-user-select: none; }
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 12.5px/1 var(--font-ui);
+  cursor: pointer;
+  flex: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.copy-btn-icon { width: 32px; padding: 0; justify-content: center; border-color: transparent; background: transparent; }
+.copy-btn:active { transform: scale(0.95); }
+.copy-btn-glyphs { position: relative; display: grid; place-items: center; width: 14px; height: 14px; }
+.copy-btn-glyphs svg { position: absolute; transition: opacity 160ms ease, transform 200ms var(--ease-out); }
+.copy-btn-check { opacity: 0; transform: scale(0.6); color: var(--accent); }
+.copy-btn[data-done='true'] .copy-btn-copy,
+.copy-btn-like[data-done='true'] .copy-btn-copy { opacity: 0; transform: scale(0.6); }
+.copy-btn[data-done='true'] .copy-btn-check,
+.copy-btn-like[data-done='true'] .copy-btn-check { opacity: 1; transform: none; }
+.copy-btn-like { min-width: 118px; justify-content: center; }
+.copy-btn[data-done='true'] { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .copy-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+  .copy-btn-icon:hover { background: var(--surface); border-color: var(--line); }
+}
+
+/* hero: the pack button and `npm i` side by side, same height */
+.cta-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+.hero-install { height: 48px; padding: 0 6px 0 18px; border-radius: 999px; border-color: var(--frame); background: rgba(255, 255, 255, 0.03); }
+.hero-install code { font-size: 13.5px; }
+.hero-install .copy-btn-icon { width: 36px; height: 36px; border-radius: 50%; }
+
+/* --------------------------------------------------------------- dialog */
+.sd { width: min(540px, calc(100vw - 32px)); }
+.sd-inner { gap: 14px; }
+.sd-head h2 { font-size: 26px; }
+.sd-meta { display: flex; align-items: center; gap: 7px; }
+.sd-meta code { font: 500 12px/1 var(--font-mono); color: var(--accent-ink); }
+
+.sd-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 232px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: background-color 200ms ease;
+}
+.sd-stage[data-bg='none'] {
+  background-color: #2a2826;
+  background-image: conic-gradient(#33302d 25%, transparent 0 50%, #33302d 0 75%, transparent 0);
+  background-size: 18px 18px;
+}
+.sd-art { flex: none; transition: width 120ms var(--ease-out), height 120ms var(--ease-out); }
+.sd-art .peel { cursor: grab; }
+.sd-stage[data-peel='true'] .sd-art:hover .peel { --peel: 0.13; }
+.sd-stage[data-peel='true'] .sd-art:active .peel { --peel: 0.48; transform: translateY(-6px) rotate(-4deg); cursor: grabbing; }
+.sd-stage-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 500 11.5px/1 var(--font-ui);
+  color: rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+}
+.sd-stage:is([data-bg='light'], [data-bg='cream'], [data-bg='sky']) .sd-stage-hint { color: rgba(0, 0, 0, 0.38); }
+.hint-touch { display: none; }
+@media (hover: none) {
+  .hint-hover { display: none; }
+  .hint-touch { display: inline; }
+}
+
+.sd-controls { display: grid; gap: 14px; }
+.sd-row { display: flex; align-items: center; gap: 12px; }
+.sd-row-split { justify-content: space-between; flex-wrap: wrap; row-gap: 12px; }
+.sd-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.sd-size .sd-label { width: 84px; flex: none; }
+.sd-value { width: 52px; flex: none; text-align: right; font: 500 12px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* range: a thin track that fills up to the thumb */
+.sd-size input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.sd-size input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(var(--ink), var(--ink)) 0 / var(--fill) 100% no-repeat, var(--line-strong);
+}
+.sd-size input[type='range']::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line-strong); }
+.sd-size input[type='range']::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--ink); }
+.sd-size input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ink);
+  box-shadow: 0 0 0 4px var(--surface);
+  transition: transform 150ms var(--ease-out);
+}
+.sd-size input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 0; background: var(--ink); box-shadow: 0 0 0 4px var(--surface); }
+.sd-size input[type='range']:active::-webkit-slider-thumb { transform: scale(1.12); }
+.sd-size input[type='range']:focus-visible { outline: none; }
+.sd-size input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px var(--accent); }
+
+.sd-swatches { display: flex; gap: 8px; }
+.sd-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 150ms ease, transform 160ms var(--ease-out);
+}
+.sd-swatch:active { transform: scale(0.9); }
+.sd-swatch[aria-checked='true'] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.sd-swatch-none {
+  background-color: #2a2826;
+  background-image: conic-gradient(#55504a 25%, transparent 0 50%, #55504a 0 75%, transparent 0);
+  background-size: 8px 8px;
+}
+
+/* switch */
+.sd-toggle-row { cursor: pointer; }
+.sd-switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 180ms ease;
+}
+.sd-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 200ms var(--ease-out);
+}
+.sd-switch:checked { background: var(--accent); }
+.sd-switch:checked::after { transform: translateX(16px); }
+.sd-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* usage */
+.sd-usage { display: grid; gap: 10px; }
+.sd-usage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sd-usage-head h3 { margin: 0; font: 600 14px/1 var(--font-ui); }
+.sd-actions { display: flex; gap: 6px; }
+.sd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg-elev);
+  color: var(--ink);
+  font: 500 12.5px/1 var(--font-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.sd-btn:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) {
+  .sd-btn:hover { border-color: var(--line-strong); background: var(--surface); }
+}
+.sd .install { display: flex; height: 38px; }
+.sd .install code { flex: 1; }
+
+.sd-code { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); overflow: hidden; }
+.sd-code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 8px; border-bottom: 1px solid var(--line); }
+.sd-tabs { display: flex; gap: 4px; }
+.sd-tabs button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12.5px/1 var(--font-ui);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.sd-tabs button[aria-selected='true'] { background: var(--ink); color: var(--bg); }
+@media (hover: hover) and (pointer: fine) {
+  .sd-tabs button[aria-selected='false']:hover { color: var(--ink); }
+}
+.sd-pre {
+  margin: 0;
+  padding: 16px 18px 18px;
+  font: 500 13px/1.65 var(--font-mono);
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+.sd-pre:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tk-key { color: #c59cff; }
+.tk-str { color: #9ad48a; }
+.tk-comp { color: #f4a37d; }
+.tk-attr { color: #8fc4ff; }
+.tk-num { color: #f1c86b; }
+.tk-punc { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-art { transition: none; }
+  .sd-stage[data-peel='true'] .sd-art:active .peel { transform: none; }
+}
+
+/* phones: the dialog is a bottom sheet (shared with the pack dialog) */
+@media (max-width: 640px) {
+  .sd { width: 100%; }
+  .sd-inner { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .sd-head h2 { font-size: 22px; }
+  .sd-stage { height: 210px; }
+  .sd-size .sd-label { width: auto; }
+  .sd-row-split { gap: 12px; }
+  .sd-pre { font-size: 12.5px; padding: 14px; }
+  .sd-tabs button { padding: 0 10px; }
+  .sd-btn { padding: 0 10px; }
+
+  .hero-install { height: 46px; }
+  .cta-wrap { gap: 10px; }
+
+  /* narrow cells: </> mirrors the copy icon in the opposite corner, where the
+     art is transparent; an invisible ring makes it a full-size tap target */
+  .card-open { top: 5px; left: 5px; right: auto; width: 22px; height: 22px; border-radius: 7px; }
+  .card-open svg { width: 12px; height: 12px; }
+  .card-open::before { content: ''; position: absolute; inset: -8px; }
 }

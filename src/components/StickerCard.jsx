@@ -3,7 +3,7 @@ import Peel from './Peel.jsx';
 import { CopyGlyph, CheckGlyph } from './CopyCount.jsx';
 import { playHover } from '../sound.js';
 
-function StickerCard({ sticker, index, onCopy }) {
+function StickerCard({ sticker, index, onCopy, onOpen }) {
   const [state, setState] = useState('idle'); // idle | copied
   const timer = useRef();
 
@@ -39,6 +39,12 @@ function StickerCard({ sticker, index, onCopy }) {
             <CheckGlyph size={13} /> Copied
           </span>
         </span>
+      </button>
+      {/* a sibling, not a child: buttons can't nest. Opens size / background / code. */}
+      <button type="button" className="card-open" onClick={() => onOpen(sticker)} aria-label={`Details and code: ${sticker.title}`} title="Details & code">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
     </li>
   );

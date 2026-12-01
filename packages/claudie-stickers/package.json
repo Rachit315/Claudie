@@ -1,0 +1,51 @@
+{
+  "name": "claudie-stickers",
+  "version": "1.0.0",
+  "description": "300 pixel-art Claude mascot stickers as React components — transparent, crisp at any size, with an optional peel effect.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./stickers/*": "./dist/stickers/*.js",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "keywords": [
+    "claude",
+    "claudie",
+    "stickers",
+    "pixel-art",
+    "react",
+    "mascot",
+    "svg",
+    "emoji"
+  ],
+  "author": "Rachit Thakur",
+  "license": "MIT",
+  "homepage": "https://github.com/Rachit315/Claudie#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rachit315/Claudie.git",
+    "directory": "packages/claudie-stickers"
+  },
+  "bugs": {
+    "url": "https://github.com/Rachit315/Claudie/issues"
+  },
+  "scripts": {
+    "prepublishOnly": "node ../../scripts/build-package.mjs"
+  }
+}

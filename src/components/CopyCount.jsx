@@ -41,7 +41,7 @@ export default function CopyCount({ count }) {
 
 /** Each digit is a column 0–9 that slides to its value; columns are keyed from
  *  the right, so units stay units when the number grows a digit. */
-function Odometer({ value }) {
+export function Odometer({ value }) {
   const chars = value.toLocaleString('en-US').split('');
   return (
     <span className="odo">

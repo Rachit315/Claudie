@@ -2,6 +2,8 @@ import React, { useRef } from 'react';
 import { RotatingLogo } from './BrandLogos.jsx';
 import ClaudieLogo from './ClaudieLogo.jsx';
 import CopyCount from './CopyCount.jsx';
+import NavBadges from './NavBadges.jsx';
+import { InstallLine } from './StickerDialog.jsx';
 
 /**
  * The landing hero: a thin frame of lines with a sticker pinned on each
@@ -59,6 +61,8 @@ export default function Hero({ count, corners, cornerRefs, revealed, handedOff, 
         <span>Claudie</span>
       </a>
 
+      <NavBadges />
+
       <div className="hero-center">
         <CopyCount count={copies} />
         <h1 id="hero-title" className="hero-title">
@@ -75,6 +79,7 @@ export default function Hero({ count, corners, cornerRefs, revealed, handedOff, 
             <RotatingLogo running={revealed} />
             <span>Download the sticker pack</span>
           </button>
+          <InstallLine className="hero-install" />
         </div>
       </div>
 

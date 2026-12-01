@@ -1,5 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { Analytics } from '@vercel/analytics/react';
 import App from './App.jsx';
 import './styles.css';
 import { unlockAudio } from './sound.js';
@@ -15,5 +16,7 @@ const wake = () => {
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
+    {/* Vercel Web Analytics: page views + visitors in the Vercel dashboard (no-op on localhost) */}
+    <Analytics />
   </React.StrictMode>
 );
