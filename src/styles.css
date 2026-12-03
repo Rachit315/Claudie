@@ -1723,3 +1723,72 @@ html.is-intro { overflow: hidden; }
   .card-open svg { width: 12px; height: 12px; }
   .card-open::before { content: ''; position: absolute; inset: -8px; }
 }
+
+/* ======================================================================
+   ANIMATED GIFS — 50 reaction GIFs in the same line grid as the shelf.
+   ====================================================================== */
+.toast-img { object-fit: contain; }
+
+.gifs { scroll-margin-top: 0; }
+.gifs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 18px;
+  border-top: 1px solid var(--frame);
+  border-bottom: 1px solid var(--frame);
+}
+.gifs-title-row { display: grid; gap: 4px; min-width: 0; }
+.gifs-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 500 26px/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.gifs-head h2 .chip-count { font-size: 12px; }
+.gifs-sub { margin: 0; font-size: 13.5px; color: var(--muted); text-wrap: pretty; }
+.gifs-head .pack-btn { flex: none; }
+.gifs-head .pack-btn:disabled { opacity: 0.7; cursor: progress; font-variant-numeric: tabular-nums; }
+
+/* the GIF keeps its own 352x416 shape; pixel art scales crisp */
+.gif-card .card-hit { padding: 22px 14px 14px; }
+.gif-img {
+  display: block;
+  width: 100%;
+  max-width: 168px;
+  height: auto;
+  aspect-ratio: 352 / 416;
+  image-rendering: pixelated;
+  -webkit-user-drag: element; /* drag the GIF straight into a chat */
+  transition: transform 160ms var(--ease-out);
+}
+.gif-card .card-hit:active .gif-img { transform: scale(0.96); }
+.gif-card[data-state='copied'] .gif-img { transform: translateY(-4px) rotate(-3deg); transition: transform 240ms var(--ease-out); }
+
+.gifs-more {
+  display: flex;
+  justify-content: center;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--frame);
+}
+
+@media (max-width: 640px) {
+  .gifs-head { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px 14px 14px; }
+  .gifs-head h2 { font-size: 22px; }
+  .gifs-sub { font-size: 13px; }
+  .gifs-head .pack-btn { align-self: flex-start; }
+  .gif-card .card-hit { padding: 14px 6px 10px; }
+  .gif-img { max-width: 104px; }
+  .gifs-more { padding: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gif-card[data-state='copied'] .gif-img { transform: none; }
+}
+/* the caption is drawn into each GIF, so the text label would just repeat it:
+   keep its slot for the "Link copied / Sent" confirmation only */
+.gif-card .card-label { min-height: 1.6em; }
+.gif-card .card-title { opacity: 0; }

@@ -9,6 +9,7 @@ import Intro from './components/Intro.jsx';
 import Toast from './components/Toast.jsx';
 import PackDialog from './components/PackDialog.jsx';
 import StickerDialog from './components/StickerDialog.jsx';
+import GifSection from './components/GifSection.jsx';
 import Footer from './components/Footer.jsx';
 
 const byId = Object.fromEntries(STICKERS.map((s) => [s.id, s]));
@@ -170,6 +171,16 @@ export default function App() {
           onPack={() => setPackOpen(true)}
           onCopy={handleCopy}
         />
+
+        {stage !== 'done' ? null : (
+          // after the intro, like the shelf: 50 animating GIFs shouldn't compete with it
+          <GifSection
+            onDone={(item, status) => {
+              showToast(item, status);
+              if (status === 'gif-link' || status === 'gif-shared') recordCopy();
+            }}
+          />
+        )}
 
         <section id="shelf" className="shelf" aria-labelledby="shelf-title">
           <h2 id="shelf-title" className="sr-only">All stickers</h2>

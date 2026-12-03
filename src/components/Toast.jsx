@@ -6,6 +6,10 @@ const LABEL = {
   copied: 'Copied',
   pack: 'Pack downloaded',
   downloaded: 'Saved',
+  'gif-link': 'GIF link copied',
+  'gif-shared': 'Sent',
+  'gif-saved': 'GIF saved',
+  'gifs-zip': 'GIFs downloaded',
 };
 
 export default function Toast({ toast }) {
