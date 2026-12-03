@@ -5,12 +5,12 @@ import { downloadBlob } from '../clipboard.js';
  * Getting an animated GIF into someone else's chat, the way each platform
  * actually allows it:
  *
- *  - Phones (touch + Web Share with files): the real GIF file goes to the share
- *    sheet → WhatsApp, Telegram, iMessage, Instagram send it as a GIF.
- *  - Desktop: no browser can put an animated GIF on the clipboard (only a still
- *    PNG frame), so "copy" copies the GIF's link. Discord, Slack and X play a
- *    pasted .gif link inline; rich editors (Gmail, Notion) get an <img> as HTML.
- *  - Everywhere: drag the GIF into a chat, or download it.
+ *  - Send (phones and most desktops): the real GIF file goes to the system share
+ *    menu → WhatsApp, Telegram, iMessage, Mail, Teams… receive an animated GIF.
+ *  - Copy link: no browser can put an animated GIF on the clipboard (it becomes
+ *    a still PNG), so this copies the GIF's direct URL. Discord, Slack and X play
+ *    a pasted .gif link inline; rich editors (Gmail, Notion) get an <img>.
+ *  - Download / drag: the .gif file itself.
  */
 
 export const gifUrl = (id) => `/gifs/${id}.gif`;
@@ -30,10 +30,14 @@ export function gifBlob(id) {
   return blobs.get(id);
 }
 
-/** True on phones/tablets that can hand a file to the native share sheet. */
+/**
+ * True where the system share menu can take a GIF file: phones, and desktop
+ * Chrome/Edge on Windows and Safari on macOS. This is the only way a website can
+ * hand an *animated* GIF to another app — the clipboard can't hold one.
+ */
 export function canShareGifFiles() {
   try {
-    if (!navigator.canShare || typeof matchMedia !== 'function' || !matchMedia('(pointer: coarse)').matches) return false;
+    if (!navigator.canShare) return false;
     return navigator.canShare({ files: [new File([new Blob()], 'claudie.gif', { type: 'image/gif' })] });
   } catch {
     return false;

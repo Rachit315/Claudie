@@ -1792,3 +1792,9 @@ html.is-intro { overflow: hidden; }
    keep its slot for the "Link copied / Sent" confirmation only */
 .gif-card .card-label { min-height: 1.6em; }
 .gif-card .card-title { opacity: 0; }
+/* GIF card actions: send (the card), copy link, download — left to right of the corner */
+.gif-card .gif-link { right: 84px; }
+@media (max-width: 640px) {
+  /* phones: the share sheet already offers "copy"; keep the card uncluttered */
+  .gif-card .gif-link { display: none; }
+}

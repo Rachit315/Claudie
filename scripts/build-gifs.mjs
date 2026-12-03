@@ -16,9 +16,11 @@
  *   bg / fg           world layers behind / in front of the body (rain, rockets…)
  *   cap               the caption (string, or changes per frame)
  *
- * Output: 352 x 416 px, transparent, looping. Captions are white with a dark
- * outline, so they read on light and dark chats alike (WhatsApp and Telegram
- * turn GIFs into video on black; Slack and Discord keep the transparency).
+ * Output: 352 x 416 px, looping, on a solid dark background. Deliberately NOT
+ * transparent: GIF transparency + frame disposal is where players disagree
+ * (Windows Photos, and the GIF→video converters inside WhatsApp and Telegram,
+ * paint the "background colour" behind each frame). An opaque GIF with full
+ * frames animates the same in every app, viewer and browser.
  */
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -207,14 +209,15 @@ function rasterize(stage, caption) {
 }
 
 /* ------------------------------------------------------------ encoding */
+const BG = '#181716'; // the site's background
+
 function encode(frames, delay) {
-  const colors = new Map([['__t', 0]]);
-  const palette = [[255, 0, 255]]; // index 0 = transparent
+  const colors = new Map([[BG, 0]]);
+  const palette = [[0x18, 0x17, 0x16]]; // index 0 = background (also the logical-screen background colour)
   const idx = frames.map((px) => {
     const out = new Uint8Array(W * H);
     for (let i = 0; i < px.length; i++) {
-      const c = px[i];
-      if (!c) continue;
+      const c = px[i] || BG;
       let k = colors.get(c);
       if (k === undefined) {
         k = palette.length;
@@ -228,7 +231,8 @@ function encode(frames, delay) {
   });
   const gif = GIFEncoder();
   idx.forEach((data, i) =>
-    gif.writeFrame(data, W, H, { palette, delay, transparent: true, transparentIndex: 0, dispose: 2, repeat: i === 0 ? 0 : undefined, first: i === 0 })
+    // full opaque frames, no transparency, "do not dispose": the most widely supported GIF form
+    gif.writeFrame(data, W, H, { palette, delay, transparent: false, dispose: 1, repeat: i === 0 ? 0 : undefined, first: i === 0 })
   );
   gif.finish();
   return { bytes: gif.bytes(), colors: palette.length };

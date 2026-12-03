@@ -39,6 +39,8 @@ export default function GifSection({ onDone }) {
     if (mode === 'download') {
       await downloadGif(gif);
       status = 'gif-saved';
+    } else if (mode === 'link') {
+      status = (await copyGifLink(gif)) === 'copied' ? 'gif-link' : null;
     } else if (share) {
       const r = await shareGif(gif);
       if (r === 'cancelled') return null;
@@ -71,11 +73,13 @@ export default function GifSection({ onDone }) {
             Animated GIFs <span className="chip-count">{GIFS.length}</span>
           </h2>
           <p className="gifs-sub">
-            {share
-              ? 'Tap a GIF to send it to any chat.'
-              : touch
-                ? 'Tap to copy a GIF link, or press and hold a GIF to save it.'
-                : 'Click to copy a GIF link for Discord, Slack or X, or drag it into any chat.'}
+            {share && touch
+              ? 'Tap a GIF to send it to any chat. It arrives animated.'
+              : share
+                ? 'Click a GIF to send the animated file to WhatsApp, Mail and more. For Discord or Slack, copy its link.'
+                : touch
+                  ? 'Tap to copy a GIF link, or press and hold a GIF to save it.'
+                  : 'Click to copy a GIF link for Discord, Slack or X, or download it and drop it into any chat.'}
           </p>
         </div>
         <button type="button" className="pack-btn" onClick={zipAll} disabled={!!zip} aria-live="polite">
@@ -144,6 +148,13 @@ const GifCard = memo(function GifCard({ gif, index, share, onAct }) {
           </span>
         </span>
       </button>
+      {share && (
+        <button type="button" className="card-open gif-link" onClick={() => run('link')} aria-label={`Copy GIF link: ${gif.title}`} title="Copy GIF link (plays in Discord, Slack, X)">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6.8 9.2a2.6 2.6 0 003.7 0l2.2-2.2a2.6 2.6 0 00-3.7-3.7l-.9.9M9.2 6.8a2.6 2.6 0 00-3.7 0L3.3 9a2.6 2.6 0 003.7 3.7l.9-.9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
       <button type="button" className="card-open gif-dl" onClick={() => run('download')} aria-label={`Download GIF: ${gif.title}`} title="Download GIF">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M8 2.5v7.5m0 0L5 7m3 3l3-3M3 12.5h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
