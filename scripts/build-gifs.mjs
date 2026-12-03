@@ -27,11 +27,15 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import gifenc from 'gifenc';
 import { createGrid, put, sprite, line, stamp, drawFace, drawHat, drawSign, PAL, DW, DH } from '../src/stickers/engine.js';
+import { encodePNG } from '../src/export/png.js';
 
 const { GIFEncoder } = gifenc;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(root, 'public', 'gifs');
 const MANIFEST = join(root, 'src', 'gifs', 'manifest.json');
+const PAGES = join(root, 'public', 'g'); // one share page per GIF: /g/<id>/
+const PREVIEWS = join(root, 'public', 'gifs', 'preview'); // link-preview images
+const SITE = 'https://claudie.pinui.xyz';
 
 /* ---------------------------------------------------------------- canvas */
 const CELL = 8; // px per pixel-art cell
@@ -617,6 +621,117 @@ gif('flexing-claude-pro', 'Flexing Claude Pro', 'claude pro flex crown rich king
   cap: 'Flexing Claude Pro',
 }));
 
+
+/* ===================================================== link previews
+ * A raw .gif URL has no title or preview image, so chat apps show a bare
+ * domain card. Each GIF also gets a share page with Open Graph tags and a
+ * 1200x630 preview, so a pasted link shows the sticker big, and opening it
+ * shows the GIF animated with a one-tap "Send" (the real file, via the share
+ * sheet) — which is how an animated GIF actually reaches WhatsApp.
+ */
+const PW = 1200;
+const PH = 630;
+function preview(px) {
+  const data = new Uint8Array(PW * PH * 4);
+  const bg = [0x18, 0x17, 0x16];
+  for (let i = 0; i < PW * PH; i++) data.set([...bg, 255], i * 4);
+  const scale = 1.4; // 352x416 → 493x582, centred
+  const w = Math.round(W * scale);
+  const h = Math.round(H * scale);
+  const ox = Math.round((PW - w) / 2);
+  const oy = Math.round((PH - h) / 2);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const c = px[Math.floor(y / scale) * W + Math.floor(x / scale)];
+      if (!c) continue;
+      const i = ((oy + y) * PW + ox + x) * 4;
+      data[i] = parseInt(c.slice(1, 3), 16);
+      data[i + 1] = parseInt(c.slice(3, 5), 16);
+      data[i + 2] = parseInt(c.slice(5, 7), 16);
+    }
+  return encodePNG({ width: PW, height: PH, data });
+}
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+function sharePage(g, caption) {
+  const url = `${SITE}/g/${g.id}/`;
+  const gif = `/gifs/${g.id}.gif`;
+  const img = `${SITE}/gifs/preview/${g.id}.png`;
+  const title = `${g.title} · Claudie GIF`;
+  const desc = `“${caption}” — an animated Claudie GIF. Tap to send it in WhatsApp, Telegram or anywhere.`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#181716">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Claudie">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${img}">
+<meta property="og:image:secure_url" content="${img}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="${PW}">
+<meta property="og:image:height" content="${PH}">
+<meta property="og:image:alt" content="${esc(`Claudie, the Claude mascot: ${caption}`)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@RachitThakur146">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${img}">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#181716;color:#f3efe9;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px;-webkit-font-smoothing:antialiased}
+main{display:grid;justify-items:center;gap:18px;text-align:center;width:min(420px,100%)}
+img{width:min(352px,82vw);height:auto;image-rendering:pixelated;border-radius:18px}
+h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+p{margin:0;color:#a39e96;font-size:14px}
+.row{display:grid;gap:10px;width:100%}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:999px;font:600 16px/1 inherit;text-decoration:none;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+button:active,a.btn:active{transform:scale(.97)}
+.send{background:linear-gradient(180deg,#fff,#e6e2dc);color:#181716}
+.ghost{background:transparent;color:#f3efe9;border:1px solid #46423d}
+.more{color:#a39e96;font-size:14px}.more:hover{color:#f3efe9}
+.note{font-size:12.5px;color:#7b766f}
+</style>
+</head>
+<body>
+<main>
+<img src="${gif}" alt="${esc(caption)}" width="352" height="416">
+<h1>${esc(g.title)}</h1>
+<div class="row">
+<button class="send" id="send" type="button">Send this GIF</button>
+<a class="btn ghost" id="dl" href="${gif}" download="claudie-${g.id}.gif">Download GIF</a>
+</div>
+<p class="note" id="note">Sends the animated GIF to WhatsApp, Telegram, iMessage and more.</p>
+<a class="more" href="/#gifs">See all 50 Claudie GIFs →</a>
+</main>
+<script>
+(function(){
+  var send=document.getElementById('send'),note=document.getElementById('note');
+  var canShare=false,file=null;
+  try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob()],'a.gif',{type:'image/gif'})]}));}catch(e){}
+  if(!canShare){send.style.display='none';note.textContent='Download the GIF, then drop it into any chat. It stays animated.';return;}
+  // fetch the bytes now, so the share sheet opens inside the tap
+  fetch('${gif}').then(function(r){return r.blob();}).then(function(b){file=new File([b],'claudie-${g.id}.gif',{type:'image/gif'});});
+  send.addEventListener('click',function(){
+    if(!file){location.href='${gif}';return;}
+    navigator.share({files:[file]}).catch(function(e){if(e&&e.name!=='AbortError')document.getElementById('dl').click();});
+  });
+})();
+</script>
+</body>
+</html>
+`;
+}
+
 /* ================================================================ build */
 function build() {
   if (G.length !== 50) throw new Error(`expected 50 GIFs, have ${G.length}`);
@@ -624,7 +739,8 @@ function build() {
   if (ids.size !== G.length) throw new Error('duplicate GIF id');
 
   rmSync(OUT, { recursive: true, force: true });
-  mkdirSync(OUT, { recursive: true });
+  rmSync(PAGES, { recursive: true, force: true });
+  mkdirSync(PREVIEWS, { recursive: true });
   mkdirSync(dirname(MANIFEST), { recursive: true });
 
   const manifest = [];
@@ -646,6 +762,9 @@ function build() {
 
     const { bytes, colors } = encode(frames, g.delay);
     writeFileSync(join(OUT, `${g.id}.gif`), bytes);
+    writeFileSync(join(PREVIEWS, `${g.id}.png`), preview(frames[Math.floor(g.n / 2)]));
+    mkdirSync(join(PAGES, g.id), { recursive: true });
+    writeFileSync(join(PAGES, g.id, 'index.html'), sharePage(g, caption));
     total += bytes.length;
     manifest.push({ id: g.id, title: g.title, caption, tags: g.tags, frames: g.n, ms: g.n * g.delay, bytes: bytes.length, width: W, height: H });
     process.stdout.write(`  ${g.id.padEnd(24)} ${String(g.n).padStart(2)}f  ${(bytes.length / 1024).toFixed(1).padStart(6)} KB  ${colors} colours\n`);

@@ -8,13 +8,17 @@ import { downloadBlob } from '../clipboard.js';
  *  - Send (phones and most desktops): the real GIF file goes to the system share
  *    menu → WhatsApp, Telegram, iMessage, Mail, Teams… receive an animated GIF.
  *  - Copy link: no browser can put an animated GIF on the clipboard (it becomes
- *    a still PNG), so this copies the GIF's direct URL. Discord, Slack and X play
- *    a pasted .gif link inline; rich editors (Gmail, Notion) get an <img>.
+ *    a still PNG), and no chat app animates a link preview. So this copies the
+ *    GIF's share page: a pasted link shows a big preview, and opening it plays
+ *    the GIF with a one-tap Send. Rich editors (Gmail, Notion) get the <img>.
  *  - Download / drag: the .gif file itself.
  */
 
 export const gifUrl = (id) => `/gifs/${id}.gif`;
 export const absoluteGifUrl = (id) => new URL(gifUrl(id), location.origin).href;
+/** The GIF's share page: a pasted link shows a big preview in WhatsApp, X,
+ *  LinkedIn, Discord and Telegram, and opens to the animated GIF + "Send". */
+export const sharePageUrl = (id) => new URL(`/g/${id}/`, location.origin).href;
 
 const blobs = new Map();
 /** Fetch (and keep) the GIF's bytes. The <img> already loaded it, so this is a cache hit. */
@@ -59,10 +63,14 @@ export async function shareGif(gif) {
   }
 }
 
-/** Copies the GIF's link (plain text) plus an <img> (HTML) for rich editors. */
+/**
+ * Copies the share-page link (plain text: chat apps turn it into a big preview
+ * card) plus the animated GIF itself as HTML, for rich editors like Gmail and
+ * Notion that paste the <img> and keep it animated.
+ */
 export async function copyGifLink(gif) {
-  const url = absoluteGifUrl(gif.id);
-  const html = `<img src="${url}" alt="${gif.title.replace(/"/g, '&quot;')}" width="176" height="208">`;
+  const url = sharePageUrl(gif.id);
+  const html = `<a href="${url}"><img src="${absoluteGifUrl(gif.id)}" alt="${gif.title.replace(/"/g, '&quot;')}" width="176" height="208"></a>`;
   try {
     if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
       await navigator.clipboard.write([

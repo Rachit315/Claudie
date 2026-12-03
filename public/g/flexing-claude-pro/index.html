@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flexing Claude Pro · Claudie GIF</title>
+<meta name="description" content="“Flexing Claude Pro” — an animated Claudie GIF. Tap to send it in WhatsApp, Telegram or anywhere.">
+<link rel="canonical" href="https://claudie.pinui.xyz/g/flexing-claude-pro/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#181716">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Claudie">
+<meta property="og:url" content="https://claudie.pinui.xyz/g/flexing-claude-pro/">
+<meta property="og:title" content="Flexing Claude Pro · Claudie GIF">
+<meta property="og:description" content="“Flexing Claude Pro” — an animated Claudie GIF. Tap to send it in WhatsApp, Telegram or anywhere.">
+<meta property="og:image" content="https://claudie.pinui.xyz/gifs/preview/flexing-claude-pro.png">
+<meta property="og:image:secure_url" content="https://claudie.pinui.xyz/gifs/preview/flexing-claude-pro.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Claudie, the Claude mascot: Flexing Claude Pro">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@RachitThakur146">
+<meta name="twitter:title" content="Flexing Claude Pro · Claudie GIF">
+<meta name="twitter:description" content="“Flexing Claude Pro” — an animated Claudie GIF. Tap to send it in WhatsApp, Telegram or anywhere.">
+<meta name="twitter:image" content="https://claudie.pinui.xyz/gifs/preview/flexing-claude-pro.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#181716;color:#f3efe9;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px;-webkit-font-smoothing:antialiased}
+main{display:grid;justify-items:center;gap:18px;text-align:center;width:min(420px,100%)}
+img{width:min(352px,82vw);height:auto;image-rendering:pixelated;border-radius:18px}
+h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+p{margin:0;color:#a39e96;font-size:14px}
+.row{display:grid;gap:10px;width:100%}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:999px;font:600 16px/1 inherit;text-decoration:none;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+button:active,a.btn:active{transform:scale(.97)}
+.send{background:linear-gradient(180deg,#fff,#e6e2dc);color:#181716}
+.ghost{background:transparent;color:#f3efe9;border:1px solid #46423d}
+.more{color:#a39e96;font-size:14px}.more:hover{color:#f3efe9}
+.note{font-size:12.5px;color:#7b766f}
+</style>
+</head>
+<body>
+<main>
+<img src="/gifs/flexing-claude-pro.gif" alt="Flexing Claude Pro" width="352" height="416">
+<h1>Flexing Claude Pro</h1>
+<div class="row">
+<button class="send" id="send" type="button">Send this GIF</button>
+<a class="btn ghost" id="dl" href="/gifs/flexing-claude-pro.gif" download="claudie-flexing-claude-pro.gif">Download GIF</a>
+</div>
+<p class="note" id="note">Sends the animated GIF to WhatsApp, Telegram, iMessage and more.</p>
+<a class="more" href="/#gifs">See all 50 Claudie GIFs →</a>
+</main>
+<script>
+(function(){
+  var send=document.getElementById('send'),note=document.getElementById('note');
+  var canShare=false,file=null;
+  try{canShare=!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob()],'a.gif',{type:'image/gif'})]}));}catch(e){}
+  if(!canShare){send.style.display='none';note.textContent='Download the GIF, then drop it into any chat. It stays animated.';return;}
+  // fetch the bytes now, so the share sheet opens inside the tap
+  fetch('/gifs/flexing-claude-pro.gif').then(function(r){return r.blob();}).then(function(b){file=new File([b],'claudie-flexing-claude-pro.gif',{type:'image/gif'});});
+  send.addEventListener('click',function(){
+    if(!file){location.href='/gifs/flexing-claude-pro.gif';return;}
+    navigator.share({files:[file]}).catch(function(e){if(e&&e.name!=='AbortError')document.getElementById('dl').click();});
+  });
+})();
+</script>
+</body>
+</html>

@@ -76,7 +76,7 @@ export default function GifSection({ onDone }) {
             {share && touch
               ? 'Tap a GIF to send it to any chat. It arrives animated.'
               : share
-                ? 'Click a GIF to send the animated file to WhatsApp, Mail and more. For Discord or Slack, copy its link.'
+                ? 'Click a GIF to send it animated to WhatsApp and more. A pasted link shows a preview but won’t move, so send or download to share the animation.'
                 : touch
                   ? 'Tap to copy a GIF link, or press and hold a GIF to save it.'
                   : 'Click to copy a GIF link for Discord, Slack or X, or download it and drop it into any chat.'}
@@ -149,7 +149,7 @@ const GifCard = memo(function GifCard({ gif, index, share, onAct }) {
         </span>
       </button>
       {share && (
-        <button type="button" className="card-open gif-link" onClick={() => run('link')} aria-label={`Copy GIF link: ${gif.title}`} title="Copy GIF link (plays in Discord, Slack, X)">
+        <button type="button" className="card-open gif-link" onClick={() => run('link')} aria-label={`Copy GIF link: ${gif.title}`} title="Copy link (shows a preview; opens the animated GIF)">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M6.8 9.2a2.6 2.6 0 003.7 0l2.2-2.2a2.6 2.6 0 00-3.7-3.7l-.9.9M9.2 6.8a2.6 2.6 0 00-3.7 0L3.3 9a2.6 2.6 0 003.7 3.7l.9-.9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
