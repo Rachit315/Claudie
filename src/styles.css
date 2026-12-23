@@ -45,6 +45,33 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
+/* ------------------------------------------------------------- scrollbar */
+/* A 4px thread in the frame's own colour. The bar is 12px wide with a clear
+   border around the thumb, so it looks thin but is still easy to grab.
+   Mouse devices only: phones already draw their own overlay bar. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-button { display: none; }
+  ::-webkit-scrollbar-thumb {
+    min-height: 48px;
+    border: 4px solid transparent;
+    border-radius: 999px;
+    background: var(--line-strong) content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { border-width: 3px; background-color: var(--accent); }
+  ::-webkit-scrollbar-thumb:active { border-width: 3px; background-color: var(--accent-ink); }
+}
+/* the intro hides the bar: hold its 12px, so nothing jumps when it comes back
+   (scrollbar-gutter doesn't reserve space for a styled page bar in Chrome) */
+@supports selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (pointer: fine) { html.is-intro { padding-right: 12px; } }
+}
+/* Firefox has no such parts; these two properties would switch the rules above off in Chrome */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
+
 body {
   margin: 0;
   background: var(--bg);

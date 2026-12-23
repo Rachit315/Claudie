@@ -11,6 +11,11 @@ import PackDialog from './components/PackDialog.jsx';
 import StickerDialog from './components/StickerDialog.jsx';
 import GifSection from './components/GifSection.jsx';
 import Footer from './components/Footer.jsx';
+import { CHRISTMAS } from './christmas/config.js';
+import HeroScene from './christmas/HeroScene.jsx';
+import ChristmasDrop from './christmas/ChristmasDrop.jsx';
+import { copyChristmasSticker } from './christmas/copy.js';
+import { gifUrl } from './gifs/share.js';
 
 const byId = Object.fromEntries(STICKERS.map((s) => [s.id, s]));
 const HERO = byId['coding-coffee'];
@@ -129,6 +134,21 @@ export default function App() {
     [showToast, recordCopy]
   );
 
+  const handleGifDone = useCallback(
+    (item, status) => {
+      showToast(item, status);
+      if (['gif-link', 'gif-shared', 'xmas-copied'].includes(status)) recordCopy();
+    },
+    [showToast, recordCopy]
+  );
+  const handleRoamer = useCallback(
+    async (gif) => {
+      playCopy();
+      handleGifDone({ url: gifUrl(gif.id), title: gif.title }, await copyChristmasSticker(gif));
+    },
+    [handleGifDone]
+  );
+
   // how many columns the grid has right now, so the last row can be padded
   // with blank cells and the hairlines always close into a full rectangle
   useEffect(() => {
@@ -170,16 +190,16 @@ export default function App() {
           copies={copies}
           onPack={() => setPackOpen(true)}
           onCopy={handleCopy}
-        />
+          christmas={CHRISTMAS.on}
+        >
+          {CHRISTMAS.on && <HeroScene active={stage === 'done'} onCopy={handleRoamer} />}
+        </Hero>
+
+        {CHRISTMAS.on && stage === 'done' && <ChristmasDrop onDone={handleGifDone} />}
 
         {stage !== 'done' ? null : (
           // after the intro, like the shelf: 50 animating GIFs shouldn't compete with it
-          <GifSection
-            onDone={(item, status) => {
-              showToast(item, status);
-              if (status === 'gif-link' || status === 'gif-shared') recordCopy();
-            }}
-          />
+          <GifSection onDone={handleGifDone} />
         )}
 
         <section id="shelf" className="shelf" aria-labelledby="shelf-title">

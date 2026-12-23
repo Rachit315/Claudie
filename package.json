@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview --port 3000 --strictPort",
     "build:package": "node scripts/build-package.mjs",
-    "build:gifs": "node scripts/build-gifs.mjs"
+    "build:gifs": "node scripts/build-gifs.mjs",
+    "build:christmas": "node src/christmas/build.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^1.5.0",

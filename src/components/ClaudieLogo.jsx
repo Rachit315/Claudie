@@ -24,7 +24,7 @@ function reducedMotion() {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-const ClaudieLogo = forwardRef(function ClaudieLogo({ width = 52 }, ref) {
+const ClaudieLogo = forwardRef(function ClaudieLogo({ width = 52, santa = false }, ref) {
   const svgRef = useRef(null);
 
   const hop = () => {
@@ -131,6 +131,17 @@ const ClaudieLogo = forwardRef(function ClaudieLogo({ width = 52 }, ref) {
             <rect x="70" y="57" width="10" height="14" rx="2" fill="white" />
           </g>
         </g>
+        {santa && (
+          // same pixel size as the stickers' hat, and part of the body so it hops along
+          <g className="cl-hat" shapeRendering="crispEdges">
+            <path d="M36 30h56v-6h-8v-6h-8v-6h-12v-5h12v-1H56v6h-8v6h-6v6h-6z" fill="#E5484D" />
+            <path d="M56 6h20v5H56z" fill="#F47A7D" />
+            <rect x="28" y="28" width="72" height="12" fill="#FFFFFF" />
+            <rect x="28" y="36" width="72" height="4" fill="#DED4C4" />
+            <rect x="74" y="0" width="14" height="13" fill="#FFFFFF" />
+            <rect x="74" y="9" width="14" height="4" fill="#DED4C4" />
+          </g>
+        )}
       </g>
     </svg>
   );

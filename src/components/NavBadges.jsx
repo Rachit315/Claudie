@@ -5,12 +5,13 @@ import { useGitHubStars, GITHUB_REPO, compact } from '../nav-stats.js';
  * Top-right of the hero, opposite the logo: a GitHub "Star" button with the
  * repo's star count. Hidden when there's no repo link.
  */
-export default function NavBadges() {
+export default function NavBadges({ children }) {
   const stars = useGitHubStars();
-  if (!GITHUB_REPO) return null;
+  if (!GITHUB_REPO && !children) return null;
 
   return (
-    <nav className="hero-nav" aria-label="GitHub">
+    <nav className="hero-nav" aria-label="Site">
+      {children}
       {GITHUB_REPO && (
         <a
           className="star-btn"

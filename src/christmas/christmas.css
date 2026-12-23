@@ -1,0 +1,143 @@
+/* The Christmas edition. Everything is scoped to .is-christmas or its own classes,
+   so switching CHRISTMAS.on off leaves the original site untouched. */
+
+/* ------------------------------------------------------------ the hero */
+.hero.is-christmas { --cell: 3px; padding-bottom: calc(var(--inset) + 120px); }
+.is-christmas .hero-corner { z-index: 4; } /* the pins stay in front of the snow bank */
+/* the cast owns the space above the line, so the scroll link moves below it */
+.is-christmas .hero-scroll { bottom: calc(var(--inset) / 2); transform: translate(-50%, 50%); color: var(--muted); white-space: nowrap; }
+
+.xmas-scene { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 500ms ease; }
+.xmas-scene[data-active='true'] { opacity: 1; }
+.snow-ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+.snow-air { position: fixed; top: 0; left: 0; z-index: 5; width: 100%; height: 100lvh; pointer-events: none; }
+
+/* an invisible, body-sized button; the character itself is painted on the canvas */
+.roamer {
+  position: absolute;
+  left: calc(var(--cell) * -11);
+  top: calc(var(--cell) * -24);
+  width: calc(var(--cell) * 22);
+  height: calc(var(--cell) * 24);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.xmas-scene:not([data-active='true']) .roamer { pointer-events: none; }
+.roamer:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+
+.xmas-lights { position: absolute; top: var(--inset); left: var(--inset); right: var(--inset); height: 34px; }
+.xmas-lights svg { position: absolute; inset: 0; overflow: visible; }
+.bulbs { will-change: opacity; animation: bulb 3.5s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes bulb { 0%, 55%, 100% { opacity: 1; } 75% { opacity: 0.3; } }
+.xmas-scene[data-still='true'] .bulbs { animation: none; }
+
+.snow-toggle {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--bg-elev);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), border-color 150ms ease, color 150ms ease;
+}
+.snow-toggle[aria-pressed='false'] { color: var(--faint); }
+.snow-toggle:active { transform: scale(0.94); }
+
+/* ------------------------------------------------------------ the drop */
+.xmas-days {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #7d1c21;
+  color: #ffe9e4;
+  font: 600 12px/1 var(--font-ui);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.xmas-drop .gifs-head h2 { flex-wrap: wrap; }
+.xmas-card { display: flex; flex-direction: column; }
+.xmas-card .card-hit { flex: 1; height: auto; padding: 18px 14px 10px; justify-content: center; }
+.xmas-card .gif-img { border-radius: 14px; }
+.xmas-acts { display: flex; justify-content: center; gap: 4px; padding-bottom: 12px; }
+.xmas-act {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.xmas-act:active { transform: scale(0.94); }
+.xmas-act[data-done='true'] { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .xmas-act:hover { color: var(--ink); border-color: var(--line-strong); background: var(--bg-elev); }
+  .snow-toggle:hover { border-color: var(--ink); }
+}
+
+/* -------------------------------------------------------------- phones */
+@media (max-width: 1100px) { .roamer:nth-of-type(n + 5) { display: none; } }
+@media (max-width: 640px) {
+  .hero.is-christmas { --cell: 2px; min-height: 100svh; padding-bottom: calc(var(--inset) + 92px); }
+  .is-christmas .hero-scroll { font-size: 12px; }
+  .roamer:nth-of-type(n + 4) { display: none; }
+  .xmas-lights { transform: scale(0.8); transform-origin: 50% 0; left: calc(var(--inset) * 0.2); right: calc(var(--inset) * 0.2); }
+  .xmas-card .card-hit { padding: 10px 6px 6px; }
+  .xmas-card .gif-img { border-radius: 10px; }
+  .xmas-acts { gap: 0; padding: 0 4px 4px; }
+  .xmas-act { flex: 1; width: auto; height: 40px; }
+}
+
+/* the snow button in the nav row (same query as COMPACT in HeroScene.jsx) */
+#snow-toggle-slot { display: contents; }
+@media (max-width: 1120px), (max-height: 480px) and (pointer: coarse) {
+  .snow-toggle { position: relative; right: auto; bottom: auto; z-index: auto; flex: none; width: 36px; height: 36px; border-color: var(--frame); background: transparent; }
+  .snow-toggle svg { width: 16px; height: 16px; }
+}
+@media (max-width: 640px) { .snow-toggle { width: 30px; height: 30px; } }
+@media (max-width: 340px) { .is-christmas .star-label { display: none; } }
+
+/* sideways: the frame tightens so the headline, buttons and cast share one screen */
+@media (max-height: 480px) and (pointer: coarse) {
+  :root, .hero { --inset: 24px; }
+  .hero.is-christmas { --cell: 2px; --corner: 38px; min-height: 100svh; padding: calc(var(--inset) + 44px) calc(var(--inset) + 20px) calc(var(--inset) + 74px); }
+  .is-christmas .hero-logo { top: calc(var(--inset) + 27px); left: calc(var(--inset) + 20px); font-size: 21px; }
+  .is-christmas .hero-logo svg { width: 40px; height: auto; }
+  .is-christmas .hero-nav { top: calc(var(--inset) + 24px); right: calc(var(--inset) + 20px); }
+  .is-christmas .copy-tip { margin-bottom: 10px; }
+  .is-christmas .hero-title { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 0.28em; }
+  .is-christmas .hero-line-a, .is-christmas .hero-line-b { font-size: clamp(30px, 5.4vw, 44px); line-height: 1.1; }
+  .is-christmas .hero-sub { max-width: none; margin-top: 8px; font-size: 14px; }
+  .is-christmas .cta-wrap { margin-top: 16px; }
+  .is-christmas .cta, .is-christmas .hero-install { height: 44px; }
+  .roamer:nth-of-type(n + 5) { display: none; }
+  .xmas-lights { transform: scaleY(0.75); transform-origin: 50% 0; }
+}
+
+/* fingers need ~44px: grow the touch area, not the drawing */
+@media (pointer: coarse) {
+  .snow-toggle::before, .star-btn::before, .hero-scroll::before, .chip::before { content: ''; position: absolute; inset: -7px -3px; }
+  .hero-scroll::before { inset: -14px -16px; }
+  .star-btn, .chip { position: relative; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bulbs { animation: none; }
+  .snow-toggle, .snow-air { display: none; } /* the snow is already still */
+}

@@ -13,7 +13,7 @@ import { InstallLine } from './StickerDialog.jsx';
  * `handedOff` – shows the four corner stickers (the intro's flying copies
  *               land exactly on these, then get removed)
  */
-export default function Hero({ count, corners, cornerRefs, revealed, handedOff, copies, onPack, onCopy }) {
+export default function Hero({ count, corners, cornerRefs, revealed, handedOff, copies, onPack, onCopy, christmas = false, children }) {
   const logoRef = useRef(null);
 
   // a quick tilt-and-pop on the sticker that was clicked: it was just copied
@@ -34,7 +34,7 @@ export default function Hero({ count, corners, cornerRefs, revealed, handedOff, 
     );
   };
   return (
-    <section className="hero" data-revealed={revealed} aria-labelledby="hero-title">
+    <section className={christmas ? 'hero is-christmas' : 'hero'} data-revealed={revealed} aria-labelledby="hero-title">
       <div className="hero-frame" aria-hidden="true">
         <span className="frame-line frame-v frame-left" />
         <span className="frame-line frame-v frame-right" />
@@ -57,11 +57,11 @@ export default function Hero({ count, corners, cornerRefs, revealed, handedOff, 
       ))}
 
       <a className="hero-logo" href="#top" aria-label="Claudie home" onClick={() => logoRef.current?.hop()}>
-        <ClaudieLogo ref={logoRef} />
+        <ClaudieLogo ref={logoRef} santa={christmas} />
         <span>Claudie</span>
       </a>
 
-      <NavBadges />
+      <NavBadges>{christmas && <span id="snow-toggle-slot" />}</NavBadges>
 
       <div className="hero-center">
         <CopyCount count={copies} />
@@ -83,8 +83,10 @@ export default function Hero({ count, corners, cornerRefs, revealed, handedOff, 
         </div>
       </div>
 
-      <a className="hero-scroll" href="#shelf">
-        Browse all {count}
+      {children}
+
+      <a className="hero-scroll" href={christmas ? '#christmas' : '#shelf'}>
+        {christmas ? 'Open the Christmas drop' : `Browse all ${count}`}
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
           <path d="M6 2v8m0 0L3 7m3 3l3-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

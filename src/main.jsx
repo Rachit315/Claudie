@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Analytics } from '@vercel/analytics/react';
 import App from './App.jsx';
 import './styles.css';
+import './christmas/christmas.css';
 import { unlockAudio } from './sound.js';
 
 // Browsers only allow audio after a user gesture. Wake the audio engine on the
