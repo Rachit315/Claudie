@@ -102,6 +102,16 @@ export const SITE = {
 };
 ```
 
+## 🎄 Christmas Edition
+
+Everything lives in `src/christmas/`: the snow physics (`snow.js`), the roaming cast (`roamers.js`), the 50 GIF scenes (`scenes.mjs`) and the Christmas Drop section.
+
+```bash
+npm run build:christmas   # re-render the GIFs, stickers and share pages into public/christmas/
+```
+
+After the holidays, set `on: false` in `src/christmas/config.js` to get the regular site back.
+
 ## 📂 Project Structure
 
 ```

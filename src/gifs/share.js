@@ -14,11 +14,13 @@ import { downloadBlob } from '../clipboard.js';
  *  - Download / drag: the .gif file itself.
  */
 
-export const gifUrl = (id) => `/gifs/${id}.gif`;
+// the Christmas drop keeps its files together under /christmas
+const root = (id) => (id.startsWith('xmas-') ? '/christmas' : '');
+export const gifUrl = (id) => `${root(id)}/gifs/${id}.gif`;
 export const absoluteGifUrl = (id) => new URL(gifUrl(id), location.origin).href;
 /** The GIF's share page: a pasted link shows a big preview in WhatsApp, X,
  *  LinkedIn, Discord and Telegram, and opens to the animated GIF + "Send". */
-export const sharePageUrl = (id) => new URL(`/g/${id}/`, location.origin).href;
+export const sharePageUrl = (id) => new URL(`${root(id)}/g/${id}/`, location.origin).href;
 
 const blobs = new Map();
 /** Fetch (and keep) the GIF's bytes. The <img> already loaded it, so this is a cache hit. */
@@ -103,7 +105,7 @@ export async function downloadGif(gif) {
 }
 
 /** All GIFs in one zip (stored, not re-compressed: GIF is already compressed). */
-export async function downloadAllGifs(gifs, onProgress) {
+export async function downloadAllGifs(gifs, onProgress, name = 'claudie-gifs') {
   const files = {};
   let done = 0;
   const queue = gifs.slice();
@@ -116,5 +118,5 @@ export async function downloadAllGifs(gifs, onProgress) {
   };
   await Promise.all(Array.from({ length: 6 }, worker));
   const zip = zipSync(files, { level: 0 });
-  downloadBlob(new Blob([zip], { type: 'application/zip' }), `claudie-gifs-${gifs.length}.zip`);
+  downloadBlob(new Blob([zip], { type: 'application/zip' }), `${name}-${gifs.length}.zip`);
 }

@@ -4,6 +4,7 @@ import React from 'react';
 const LABEL = {
   'copied-svg': 'Copied',
   copied: 'Copied',
+  'xmas-copied': 'Copied',
   pack: 'Pack downloaded',
   downloaded: 'Saved',
   'gif-link': 'GIF link copied',
